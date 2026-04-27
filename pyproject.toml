@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "magnetoservoelasticity"
+version = "0.2.0-dev"
+description = "FEniCS-based mixed-physics simulation suite for magnetoservoelastic systems"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "Mattia Ricucci", email = ""}
+]
+keywords = ["FEniCS", "FEM", "magnetostatics", "electrostatics", "finite-element-method", "mixed-physics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+dependencies = [
+    "fenics>=2019.1.0",
+    "numpy>=1.19.0",
+    "mpi4py>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=6.0",
+    "pytest-cov>=2.10",
+    "black>=22.0",
+    "flake8>=3.9",
+    "sphinx>=4.0",
+    "sphinx-rtd-theme>=1.0",
+    "nbsphinx>=0.8",
+]
+mpi = [
+    "mpi4py>=3.0.0",
+]
+jupyter = [
+    "jupyter>=1.0",
+    "jupyterlab>=3.0",
+    "ipython>=7.0",
+]
+
+[project.urls]
+Repository = "https://github.com/mandaloriat/magnetoservoelasticity"
+Documentation = "https://magnetoservoelasticity.readthedocs.io"
+"Bug Tracker" = "https://github.com/mandaloriat/magnetoservoelasticity/issues"
+
+[tool.setuptools]
+packages = ["magnetoservoelasticity"]
+
+[tool.setuptools.package-data]
+magnetoservoelasticity = ["geometries/**/*.geo", "geometries/**/*.msh", "tests/data/**/*.xml"]
+
+[tool.black]
+line-length = 100
+target-version = ['py38']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+testpaths = ["tests"]
+addopts = "--cov=magnetoservoelasticity --cov-report=term-missing"
+python_files = ["test_*.py"]
+
+[tool.coverage.run]
+source = ["magnetoservoelasticity"]
+omit = ["*/__init__.py"]

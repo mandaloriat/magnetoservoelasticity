@@ -1,0 +1,21 @@
+# Core dependencies
+fenics>=2019.1.0
+numpy>=1.19.0
+mpi4py>=3.0.0
+
+# Development & testing
+pytest>=6.0
+pytest-cov>=2.10
+black>=22.0
+flake8>=3.9
+isort>=5.0
+
+# Documentation
+sphinx>=4.0
+sphinx-rtd-theme>=1.0
+nbsphinx>=0.8
+
+# Interactive/Jupyter
+jupyter>=1.0
+jupyterlab>=3.0
+ipython>=7.0

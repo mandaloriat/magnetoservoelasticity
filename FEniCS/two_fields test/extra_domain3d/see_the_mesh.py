@@ -1,0 +1,17 @@
+from dolfin import *
+
+mesh = Mesh("mesh.xml")
+subdomains = MeshFunction("size_t", mesh, "mesh_physical_region.xml")
+boundaries = MeshFunction("size_t", mesh, "mesh_facet_region.xml")
+Int1 = SubMesh(mesh, subdomains,  1)
+Int2 = SubMesh(mesh, subdomains,  2)
+Ext  = SubMesh(mesh, subdomains,  3)
+Bdry = SubMesh(mesh, subdomains,  4)
+print "Number of vertices: ", mesh.num_vertices()
+print "Number of facets: ", mesh.num_facets()
+print "Number of cells: ", mesh.num_cells()
+plot(Int1)
+plot(Int2)
+plot(Ext)
+plot(Bdry)
+interactive()
