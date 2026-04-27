@@ -1,41 +1,57 @@
+from pathlib import Path
+import sys
+
 from dolfin import *
-import numpy
-from IPython import embed
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+  sys.path.insert(0, str(REPO_ROOT))
+
+from magnetoservoelasticity.core import (
+  assemble_system,
+  build_piecewise_scalar_field,
+  build_piecewise_vector_field,
+  build_standard_spaces,
+  load_mesh_context,
+  print_mesh_info,
+  solve_linear_system,
+  write_pvd,
+)
+
 dolfin.set_log_active(True)
 dolfin.set_log_level(1)
 
-mesh = Mesh("mesh.xml")
-subdomains = MeshFunction("size_t", mesh, "mesh_physical_region.xml")
-boundaries = MeshFunction("size_t", mesh, "mesh_facet_region.xml")
-Int = SubMesh(mesh, subdomains,  2)
-Ext = SubMesh(mesh, subdomains,  1)
-print("Number of vertices: ", mesh.num_vertices())
-print("Number of facets: ", mesh.num_facets())
-print("Number of cells: ", mesh.num_cells())
-dse = ds[boundaries]
-dx = dx[subdomains]
-dsi = Measure('dS')[boundaries]
-V0 = FunctionSpace(mesh,'DG', 0)
-V1 = VectorFunctionSpace(mesh, 'DG',0 )
-VN = FunctionSpace(mesh, "N1curl", 1)
-VL = FunctionSpace(mesh, "Lagrange", 1)
-VV = VectorFunctionSpace(mesh, "Lagrange", 1)
+ctx = load_mesh_context()
+mesh = ctx.mesh
+subdomains = ctx.subdomains
+boundaries = ctx.boundaries
+dx = ctx.dx
+dsi = ctx.dS
+
+Int = SubMesh(mesh, subdomains, 2)
+Ext = SubMesh(mesh, subdomains, 1)
+print_mesh_info(mesh)
+
+spaces = build_standard_spaces(mesh)
+V0 = spaces["V0"]
+V1 = spaces["V1"]
+VN = spaces["VN"]
+VL = spaces["VL"]
+VV = spaces["VV"]
 VM = VN * VL
-n = FacetNormal(mesh)
-#costruisco il campo di mu
-mu=Function(V0)
-mu0=4*pi*1e-7#permeabilita' nel vuoto
-mu_val=[mu0,mu0,mu0]
-help = numpy.asarray(subdomains.array(), dtype=numpy.int32)
-mu.vector()[:] = numpy.choose(help, mu_val)
-#costruisco il campo di magnetizzazione permanente (in questo esercizio e' nullo)
-mr_0=[0, 0, 0]
-mr_1=[0, 0, 0]
-mr_2=[0, 0, 0]
-mr=Function(V1)
-mr.vector()[0:len(mr.vector())-2:3] = numpy.choose(help, mr_0)
-mr.vector()[1:len(mr.vector())-1:3] = numpy.choose(help, mr_1)
-mr.vector()[2:len(mr.vector()):3] = numpy.choose(help, mr_2)
+
+# costruisco il campo di mu
+mu0 = 4 * pi * 1e-7  # permeabilita' nel vuoto
+mu = build_piecewise_scalar_field(V0, subdomains, [mu0, mu0, mu0])
+
+# costruisco il campo di magnetizzazione permanente (in questo esercizio e' nullo)
+mr = build_piecewise_vector_field(
+  V1,
+  subdomains,
+  [0, 0, 0],
+  [0, 0, 0],
+  [0, 0, 0],
+)
 
 
 #sistema
@@ -50,13 +66,11 @@ Js=J*0.35/2
 
 lhs = (inner(rot(ua), rot(va))/mu    +\
   inner(grad(vp), ua) + inner(va, grad(up)) ) * dx()
-a = assemble(lhs)
 rhs = inner(jump(va),Js)*(dsi(3)+dsi(4))
-b = assemble(rhs)
-solve(a, A.vector(), b)
+a, b = assemble_system(lhs, rhs)
+solve_linear_system(a, A.vector(), b)
 (As, p) = split(A)
 B = rot(As)
 BL=project(B,VV)
-fid = File("Bs.pvd")
-fid << BL
+write_pvd(BL, "Bs.pvd")
 
